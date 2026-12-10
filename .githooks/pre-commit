@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs the checks of `make ci` before each commit. `make hooks` enables this hook.
+exec make ci
