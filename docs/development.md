@@ -1,0 +1,61 @@
+# Development
+
+This guide tells a contributor which tools to install, how to run each check, and how to make a change.
+
+## Tools
+
+| Tool | Version | How to install |
+| --- | --- | --- |
+| git and make | any recent version | On macOS: `xcode-select --install`. |
+| rustup | 1.29.3 or newer | See <https://rustup.rs>. |
+| Rust | 1.99.1, with rustfmt, clippy, llvm-tools, and rust-analyzer | `rust-toolchain.toml` pins it. On the first `cargo` command in the clone, rustup installs it. |
+| cargo-llvm-cov | 0.9.1 | `cargo install cargo-llvm-cov --version 0.9.1 --locked` |
+| cargo-mutants | 27.1.0 | `cargo install cargo-mutants --version 27.1.0 --locked` |
+
+Then enable the pre-commit hook, once per clone: `make hooks`. The hook runs `make ci` before each commit, and stops the commit when a check fails.
+
+## Checks
+
+`make ci` runs these checks, in this order. Each check is also a target of its own.
+
+| Target | Command | Fails when |
+| --- | --- | --- |
+| `make format-check` | `cargo fmt --all --check` | The code is not formatted. `make format` formats it. |
+| `make lint` | `cargo clippy --all-targets -- -D warnings` | Clippy gives a warning, also from its `pedantic` group. |
+| `make doc` | `cargo doc --no-deps --document-private-items`, with `RUSTDOCFLAGS="-D warnings"` | Rustdoc gives a warning, for example for a broken link. The docs of the private items are built too. |
+| `make doctest` | `cargo test --doc` | An example of the docs or of `README.md` fails, or a `compile_fail` example compiles. |
+| `make coverage` | `cargo llvm-cov --fail-under-lines 90` | A test fails, or the tests cover less than 90% of the lines. |
+
+`make ci` passes `--locked` to cargo, so it fails when `Cargo.lock` is not current. It prints `ok   <check>` for each check that passes. At the first check that fails, it prints the output of that check, without the lines of the tests that pass, then `FAIL <check> (full output: .ci-logs/<check>.log)`, and stops with an error. `make ci CI_CHECKS=<check>` runs only that check, for example `make ci CI_CHECKS=coverage`. `cargo llvm-cov` does not run the doctests, so `make ci` runs them in `make doctest`, and each test runs once.
+
+Two checks are not in `make ci`:
+
+- `make mutants` runs the mutation testing. It changes the code one edit at a time, runs the tests on each change (a mutant), and fails when no test catches a mutant. `mutants.out/missed.txt` lists the missed mutants. It takes about 12 minutes. Run it after a change in `src/`.
+- `make snapshots` accepts the current table of the approval test as its snapshot. Run it only when a change of the table is on purpose, and review the snapshot with `git diff`.
+
+`make test` runs all the tests with the full output. `make coverage-html` writes an HTML report of the coverage. `make doc-open` opens the docs in a browser.
+
+## CI
+
+`.github/workflows/ci.yml` runs `make ci` on each pull request, on the latest Ubuntu runner of GitHub. It installs the toolchain of `rust-toolchain.toml` and cargo-llvm-cov 0.9.1. It does not run `make mutants`.
+
+## Make a change
+
+1. Write an issue in `dc0d/persian-calendar-rs`, with the change and its acceptance criteria.
+2. Make a branch from `main`: `feature/<short-name>` for new behavior of the crate, `fix/<short-name>` for the fix of a bug, or `chore/<short-name>` for any other change, such as the setup, the docs, or the CI.
+3. Make the change, with its tests.
+4. Make sure that `make ci` passes. The pre-commit hook runs it on each commit.
+5. After a change in `src/`, run `make mutants`.
+6. When a change of the approval table is on purpose, run `make snapshots`, and review `git diff`.
+7. Open a pull request. The CI workflow must pass.
+8. The owner reviews and merges the pull request.
+
+## Make variables
+
+Set a make variable on the command line, for example `make ci CI_CHECKS=lint`.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `COVERAGE_MIN` | `90` | The minimum percent of lines that the tests cover. |
+| `CI_CHECKS` | the five checks | The checks that `make ci` runs. |
+| `CARGO_FLAGS` | empty | More cargo flags, for example `--locked`. |

@@ -1,0 +1,102 @@
+//! Conversion of dates between the Persian (Solar Hijri) calendar and the
+//! Gregorian calendar, and the leap years of the Persian calendar.
+//!
+//! The supported range is the Persian years -61 to 3177: from the Persian date
+//! -61-01-01, which is the Gregorian date 560-03-20, to the Persian date
+//! 3177-12-29, which is the Gregorian date 3799-03-19. The Gregorian calendar
+//! of this crate is proleptic: its leap rule also applies before 15 October
+//! 1582, when the Gregorian calendar started. [`PersianDate::FIRST`],
+//! [`PersianDate::LAST`], [`GregorianDate::FIRST`], and
+//! [`GregorianDate::LAST`] are the ends of the range.
+//!
+//! A [`PersianDate`] or a [`GregorianDate`] comes only from its `new`, which
+//! gives an [`Error`] for a date that does not exist or that is outside the
+//! range. So each value of the two types is a date of the range, and the
+//! conversions [`PersianDate::to_gregorian`] and [`GregorianDate::to_persian`]
+//! cannot fail. [`is_leap_year`] tells whether a Persian year of the range is a
+//! leap year: a year of 366 days, whose last day is 30 Esfand.
+//!
+//! [`Error::kind`] tells the two errors apart:
+//!
+//! - [`ErrorKind::DoesNotExist`]: the year, the month, and the day name no day
+//!   of their calendar, for example the Persian date 1399-13-40, or 1400-12-30
+//!   (1400 is not a leap year), or the Gregorian date 2023-02-29.
+//! - [`ErrorKind::OutOfRange`]: the date, or the Persian year, is outside the
+//!   supported range, for example the Persian date 3178-01-01, the Gregorian
+//!   date 560-03-19, or the Persian year -62.
+//!
+//! A month or a day that no year of the calendar has, such as the Persian month
+//! 13, makes a date that does not exist, also in a year outside the range.
+//!
+//! # Examples
+//!
+//! The Persian date 1399-03-09 is the Gregorian date 2020-05-29:
+//!
+//! ```
+//! use persian_calendar::{GregorianDate, PersianDate};
+//!
+//! let gregorian = PersianDate::new(1399, 3, 9)?.to_gregorian();
+//! assert_eq!(gregorian, GregorianDate::new(2020, 5, 29)?);
+//! # Ok::<(), persian_calendar::Error>(())
+//! ```
+//!
+//! The Gregorian date 2020-05-29 is the Persian date 1399-03-09:
+//!
+//! ```
+//! use persian_calendar::{GregorianDate, PersianDate};
+//!
+//! let persian = GregorianDate::new(2020, 5, 29)?.to_persian();
+//! assert_eq!(persian, PersianDate::new(1399, 3, 9)?);
+//! # Ok::<(), persian_calendar::Error>(())
+//! ```
+//!
+//! The Persian year 1399 is a leap year:
+//!
+//! ```
+//! assert!(persian_calendar::is_leap_year(1399)?);
+//! # Ok::<(), persian_calendar::Error>(())
+//! ```
+//!
+//! # Sources
+//!
+//! The algorithm is by K. M. Borkowski, "The Persian calendar for 3000 years",
+//! <http://www.astro.uni.torun.pl/~kb/Papers/EMP/PersianC-EMP.htm>. It uses the
+//! times of the spring equinox from AD 622 to AD 3800, from the analytical
+//! theory of the motion of the Earth around the Sun.
+//!
+//! This crate is a port of the Go module
+//! <https://github.com/dc0d/persian-calendar>, and gives its results for each
+//! day of the range. Unlike the Go module, it rejects a date that does not
+//! exist or that is outside the range, and it never panics.
+//!
+//! The tests use the fixtures of that Go module: the Gregorian date of 1
+//! Farvardin and the leap year of each Persian year from 1206 to 1498. The
+//! README of the Go module says that some of them come from
+//! <https://github.com/persiancal/official-data>, from the calculations of the
+//! Geophysics Institute of the University of Tehran.
+
+#![forbid(unsafe_code)]
+
+mod borkowski;
+mod error;
+mod gregorian;
+mod persian;
+
+pub use error::{Error, ErrorKind};
+pub use gregorian::GregorianDate;
+pub use persian::{PersianDate, is_leap_year};
+
+/// The examples of `README.md`, which `cargo test --doc` runs as doctests.
+#[doc = include_str!("../README.md")]
+#[cfg(doctest)]
+pub struct ReadmeDoctests;
+
+/// A month or a day that the algorithm computed, as a `u8`.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "the algorithm gives a month from 1 to 12 and a day from 1 to 31"
+)]
+fn month_or_day(value: i32) -> u8 {
+    value as u8
+}

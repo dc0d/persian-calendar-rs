@@ -1,0 +1,30 @@
+name: CI
+
+# Runs the checks of `make ci` on each pull request.
+on:
+  pull_request:
+
+# The job only reads this repository.
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the run of the push before it.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: make ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the Rust toolchain of rust-toolchain.toml
+        run: rustup toolchain install && cargo --version
+      # The binary of the release, in place of `cargo install`, which would compile it on every run.
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+        with:
+          tool: cargo-llvm-cov@0.9.1
+      - name: Run make ci
+        run: make ci
