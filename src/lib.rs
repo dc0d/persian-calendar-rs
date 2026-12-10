@@ -86,6 +86,11 @@ pub use error::{Error, ErrorKind};
 pub use gregorian::GregorianDate;
 pub use persian::{PersianDate, is_leap_year};
 
+/// The examples of `README.md`, which `cargo test --doc` runs as doctests.
+#[doc = include_str!("../README.md")]
+#[cfg(doctest)]
+pub struct ReadmeDoctests;
+
 /// A month or a day that the algorithm computed, as a `u8`.
 #[expect(
     clippy::cast_possible_truncation,
