@@ -1,7 +1,9 @@
 //! The date of the proleptic Gregorian calendar.
 
+use std::fmt;
+
 use crate::error::{Error, ErrorKind, Input};
-use crate::{PersianDate, borkowski, month_or_day};
+use crate::{PersianDate, YearMonthDay, borkowski, month_or_day};
 
 /// The first day of the range: 1 Farvardin of the Persian year -61.
 pub(crate) const FIRST: (i32, u8, u8) = (560, 3, 20);
@@ -13,15 +15,36 @@ pub(crate) const LAST: (i32, u8, u8) = (3799, 3, 19);
 ///
 /// The leap rule of the Gregorian calendar also applies before 15 October
 /// 1582: a year is a leap year when it is a multiple of 4, but not of 100,
-/// unless it is a multiple of 400. The only way to make a date is
-/// [`GregorianDate::new`], so a value names a day of the range. A date cannot
-/// be written with its fields:
+/// unless it is a multiple of 400.
+///
+/// The fields of a date are private, and each public way to get a date
+/// gives a day of the range: [`GregorianDate::new`] checks its input,
+/// and [`GregorianDate::FIRST`], [`GregorianDate::LAST`],
+/// [`PersianDate::to_gregorian`], and `From<PersianDate>` give days of
+/// the range. A date cannot be written with its fields:
 ///
 /// ```compile_fail
 /// let date = persian_calendar::GregorianDate { year: 2023, month: 2, day: 29 };
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+///
+/// Dates compare in the order of time: an earlier date is less than a
+/// later date. `Display` writes a date as `<year>-<month>-<day>`, with
+/// the month and the day in two digits. The year has no leading zeros:
+///
+/// ```
+/// use persian_calendar::GregorianDate;
+///
+/// let date = GregorianDate::new(2020, 5, 29)?;
+/// assert_eq!(date.to_string(), "2020-05-29");
+/// assert_eq!(GregorianDate::FIRST.to_string(), "560-03-20");
+/// assert!(GregorianDate::FIRST < date && date < GregorianDate::LAST);
+/// # Ok::<(), persian_calendar::Error>(())
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct GregorianDate {
+    // The derived `PartialOrd` and `Ord` compare the fields in this order:
+    // the year, then the month, then the day. So they compare two dates in
+    // the order of time. Keep this order.
     year: i32,
     month: u8,
     day: u8,
@@ -92,6 +115,21 @@ impl GregorianDate {
         let jdn =
             borkowski::jdn_of_gregorian(self.year, i32::from(self.month), i32::from(self.day));
         PersianDate::from_algorithm(borkowski::persian_of_jdn(jdn))
+    }
+}
+
+impl From<GregorianDate> for PersianDate {
+    /// The same day in the Persian calendar, as
+    /// [`GregorianDate::to_persian`] gives it.
+    fn from(date: GregorianDate) -> Self {
+        date.to_persian()
+    }
+}
+
+impl fmt::Display for GregorianDate {
+    /// Writes the date as `<year>-<month>-<day>`, such as `2020-05-29`.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(&YearMonthDay((self.year, self.month, self.day)), f)
     }
 }
 

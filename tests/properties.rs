@@ -7,8 +7,14 @@
 //! 3. A Persian year is a leap year if and only if it has 366 days, that is,
 //!    if its 30 Esfand exists.
 //! 4. Each year, month, and day gives a date or an error, and never a panic.
+//! 5. Two dates compare in the same order in both calendars: the order
+//!    of time.
 //!
-//! The next day of a date comes only from `new`, as a caller would find it.
+//! The next day of a date comes only from `new`, as a caller would find
+//! it. The walk over every day of the range also checks `From`, and that
+//! each day is greater than the day before it in both calendars. So,
+//! with the conversions of each day, it proves rule 5 for each two days
+//! of the range.
 
 #![forbid(unsafe_code)]
 
@@ -57,9 +63,14 @@ fn each_day_of_the_range_converts_both_ways() {
     for step in 1..=DAYS {
         assert_eq!(p.to_gregorian(), g, "{p:?}");
         assert_eq!(g.to_persian(), p, "{g:?}");
+        assert_eq!(GregorianDate::from(p), g, "{p:?}");
+        assert_eq!(PersianDate::from(g), p, "{g:?}");
         if step < DAYS {
+            let (before_p, before_g) = (p, g);
             p = next_persian(p).unwrap_or_else(|| panic!("no day after {p:?}"));
             g = next_gregorian(g).unwrap_or_else(|| panic!("no day after {g:?}"));
+            assert!(before_p < p, "{before_p:?} {p:?}");
+            assert!(before_g < g, "{before_g:?} {g:?}");
         }
     }
     assert_eq!(p, persian(3177, 12, 29));
@@ -140,6 +151,24 @@ proptest! {
     #[test]
     fn a_gregorian_date_converts_back(g in gregorian_date()) {
         prop_assert_eq!(g.to_persian().to_gregorian(), g);
+    }
+
+    /// Rule 5, from the Persian calendar.
+    #[test]
+    fn two_persian_dates_compare_as_their_gregorian_dates(
+        a in persian_date(),
+        b in persian_date()
+    ) {
+        prop_assert_eq!(a.cmp(&b), a.to_gregorian().cmp(&b.to_gregorian()));
+    }
+
+    /// Rule 5, from the Gregorian calendar.
+    #[test]
+    fn two_gregorian_dates_compare_as_their_persian_dates(
+        a in gregorian_date(),
+        b in gregorian_date()
+    ) {
+        prop_assert_eq!(a.cmp(&b), a.to_persian().cmp(&b.to_persian()));
     }
 
     /// Rule 2. After the last day of the range, both sides are `None`.

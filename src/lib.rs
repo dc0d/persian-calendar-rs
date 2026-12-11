@@ -77,6 +77,8 @@
 
 #![forbid(unsafe_code)]
 
+use std::fmt;
+
 mod borkowski;
 mod error;
 mod gregorian;
@@ -90,6 +92,21 @@ pub use persian::{PersianDate, is_leap_year};
 #[doc = include_str!("../README.md")]
 #[cfg(doctest)]
 pub struct ReadmeDoctests;
+
+/// A year, a month, and a day as text: `<year>-<month>-<day>`, with the
+/// month and the day in at least two digits, such as `1403-01-01` or
+/// `-61-01-01`. The `Display` of [`PersianDate`] and of [`GregorianDate`],
+/// and the messages of the errors, write a date with it, so all of them
+/// write a date in one format. The values need not name a day: an error
+/// writes its input as it is, such as `1399-13-140`.
+struct YearMonthDay((i32, u8, u8));
+
+impl fmt::Display for YearMonthDay {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (year, month, day) = self.0;
+        write!(f, "{year}-{month:02}-{day:02}")
+    }
+}
 
 /// A month or a day that the algorithm computed, as a `u8`.
 #[expect(

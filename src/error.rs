@@ -3,7 +3,7 @@
 use std::fmt;
 
 use crate::borkowski::{FIRST_YEAR, LAST_YEAR};
-use crate::{gregorian, persian};
+use crate::{YearMonthDay, gregorian, persian};
 
 /// The kind of an [`Error`]: what a caller can act on.
 ///
@@ -88,10 +88,10 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.input {
             Input::Persian { year, month, day } => {
-                write!(f, "the Persian date {}", Date((year, month, day)))?;
+                write!(f, "the Persian date {}", YearMonthDay((year, month, day)))?;
             }
             Input::Gregorian { year, month, day } => {
-                write!(f, "the Gregorian date {}", Date((year, month, day)))?;
+                write!(f, "the Gregorian date {}", YearMonthDay((year, month, day)))?;
             }
             Input::PersianYear(year) => write!(f, "the Persian year {year}")?,
         }
@@ -101,10 +101,20 @@ impl fmt::Display for Error {
                 f.write_str(" is outside the supported range, ")?;
                 match self.input {
                     Input::Persian { .. } => {
-                        write!(f, "{} to {}", Date(persian::FIRST), Date(persian::LAST))
+                        write!(
+                            f,
+                            "{} to {}",
+                            YearMonthDay(persian::FIRST),
+                            YearMonthDay(persian::LAST)
+                        )
                     }
                     Input::Gregorian { .. } => {
-                        write!(f, "{} to {}", Date(gregorian::FIRST), Date(gregorian::LAST))
+                        write!(
+                            f,
+                            "{} to {}",
+                            YearMonthDay(gregorian::FIRST),
+                            YearMonthDay(gregorian::LAST)
+                        )
                     }
                     Input::PersianYear(_) => write!(f, "{FIRST_YEAR} to {LAST_YEAR}"),
                 }
@@ -121,15 +131,4 @@ pub(crate) enum Input {
     Persian { year: i32, month: u8, day: u8 },
     Gregorian { year: i32, month: u8, day: u8 },
     PersianYear(i32),
-}
-
-/// A year, a month, and a day in a message: `<year>-<month>-<day>`, with the
-/// month and the day in at least two digits.
-struct Date((i32, u8, u8));
-
-impl fmt::Display for Date {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let (year, month, day) = self.0;
-        write!(f, "{year}-{month:02}-{day:02}")
-    }
 }
