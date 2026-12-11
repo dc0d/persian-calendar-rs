@@ -9,14 +9,23 @@
 //! [`PersianDate::LAST`], [`GregorianDate::FIRST`], and
 //! [`GregorianDate::LAST`] are the ends of the range.
 //!
-//! A [`PersianDate`] or a [`GregorianDate`] comes only from its `new`, which
-//! gives an [`Error`] for a date that does not exist or that is outside the
-//! range. So each value of the two types is a date of the range, and the
-//! conversions [`PersianDate::to_gregorian`] and [`GregorianDate::to_persian`]
-//! cannot fail. [`is_leap_year`] tells whether a Persian year of the range is a
-//! leap year: a year of 366 days, whose last day is 30 Esfand.
+//! The fields of a [`PersianDate`] and of a [`GregorianDate`] are private,
+//! and each public way to get a date gives a date of the range. `new` gives
+//! an [`Error`] for a date that does not exist or that is outside the range.
+//! The constants `FIRST` and `LAST`, the conversions
+//! [`PersianDate::to_gregorian`] and [`GregorianDate::to_persian`], and
+//! `From` give dates of the range. So a conversion cannot fail.
+//! [`is_leap_year`] tells whether a Persian year of the range is a leap year:
+//! a year of 366 days, whose last day is 30 Esfand.
 //!
-//! [`Error::kind`] tells the two errors apart:
+//! The dates compare in the order of time, so they sort, and they are keys
+//! of a `BTreeMap`. `Display` writes a date as `<year>-<month>-<day>`, such
+//! as `1403-01-01`, and the messages of the errors write a date in the same
+//! format. The dates, [`Error`], and [`ErrorKind`] implement `Hash`, `Send`,
+//! and `Sync`.
+//!
+//! [`Error::kind`] tells the errors apart. A later version can add a kind,
+//! so a `match` on an [`ErrorKind`] needs a wildcard arm. The kinds are:
 //!
 //! - [`ErrorKind::DoesNotExist`]: the year, the month, and the day name no day
 //!   of their calendar, for example the Persian date 1399-13-40, or 1400-12-30
@@ -47,6 +56,20 @@
 //!
 //! let persian = GregorianDate::new(2020, 5, 29)?.to_persian();
 //! assert_eq!(persian, PersianDate::new(1399, 3, 9)?);
+//! # Ok::<(), persian_calendar::Error>(())
+//! ```
+//!
+//! A date converts with `From`, prints with `Display`, and compares in the
+//! order of time:
+//!
+//! ```
+//! use persian_calendar::{GregorianDate, PersianDate};
+//!
+//! let persian = PersianDate::new(1399, 3, 9)?;
+//! let gregorian = GregorianDate::from(persian);
+//! assert_eq!(gregorian.to_string(), "2020-05-29");
+//! assert_eq!(PersianDate::from(gregorian), persian);
+//! assert!(PersianDate::FIRST < persian);
 //! # Ok::<(), persian_calendar::Error>(())
 //! ```
 //!
