@@ -8,7 +8,7 @@ The range is the Persian years -61 to 3177: from the Persian date -61-01-01 (Gre
 
 ## Dates
 
-The fields of a date are private, and each public way to get a date gives a date of the range: `new`, the constants `FIRST` and `LAST`, the conversions `to_gregorian` and `to_persian`, and `From`. So a conversion cannot fail. Dates compare in the order of time, so they sort, and they are keys of a `BTreeMap`. `Display` writes a date as `<year>-<month>-<day>`, such as `1403-01-01` or `-61-01-01`. The dates, `Error`, and `ErrorKind` implement `Hash`, `Send`, and `Sync`.
+The fields of a date are private, and each public way to get a date gives a date of the range: `new`, the constants `FIRST` and `LAST`, the conversions `to_gregorian` and `to_persian`, and `From`. So a conversion cannot fail. Dates compare in the order of time, so they sort, and they are keys of a `BTreeMap`. `Display` writes a date as `<year>-<month>-<day>`, such as `1403-01-01` or `-61-01-01`, and a width of a format string pads the whole text, such as `{:>12}`. The dates, `Error`, and `ErrorKind` implement `Hash`, `Send`, and `Sync`.
 
 ## Errors
 

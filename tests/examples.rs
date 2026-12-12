@@ -177,6 +177,10 @@ fn messages_name_the_input_as_it_is() {
         gregorian_error(-5, 0, 1).to_string(),
         "the Gregorian date -5-00-01 does not exist"
     );
+    assert_eq!(
+        persian_error(i32::MIN, u8::MAX, u8::MAX).to_string(),
+        "the Persian date -2147483648-255-255 does not exist"
+    );
 }
 
 #[test]

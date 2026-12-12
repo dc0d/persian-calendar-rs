@@ -72,6 +72,18 @@ fn display_writes_the_year_the_month_and_the_day() {
 }
 
 #[test]
+fn display_pads_the_whole_date() {
+    let date = persian(1403, 1, 1);
+    assert_eq!(format!("[{date:>12}]"), "[  1403-01-01]");
+    assert_eq!(format!("[{date:<12}]"), "[1403-01-01  ]");
+    assert_eq!(format!("[{date:12}]"), "[1403-01-01  ]");
+    assert_eq!(format!("[{date:*^14}]"), "[**1403-01-01**]");
+    assert_eq!(format!("[{date:4}]"), "[1403-01-01]");
+    assert_eq!(format!("[{date:.4}]"), "[1403]");
+    assert_eq!(format!("[{:>12}]", GregorianDate::LAST), "[  3799-03-19]");
+}
+
+#[test]
 fn a_message_writes_a_date_as_display_does() {
     assert_eq!(
         PersianDate::new(3178, 1, 1).unwrap_err().to_string(),

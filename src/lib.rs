@@ -20,8 +20,8 @@
 //!
 //! The dates compare in the order of time, so they sort, and they are keys
 //! of a `BTreeMap`. `Display` writes a date as `<year>-<month>-<day>`, such
-//! as `1403-01-01`, and the messages of the errors write a date in the same
-//! format. The dates, [`Error`], and [`ErrorKind`] implement `Hash`, `Send`,
+//! as `1403-01-01`, and a width of a format string pads the whole text. The
+//! messages of the errors write a date in the same format. The dates, [`Error`], and [`ErrorKind`] implement `Hash`, `Send`,
 //! and `Sync`.
 //!
 //! [`Error::kind`] tells the errors apart. A later version can add a kind,
@@ -100,7 +100,7 @@
 
 #![forbid(unsafe_code)]
 
-use std::fmt;
+use std::fmt::{self, Write as _};
 
 mod borkowski;
 mod error;
@@ -122,12 +122,52 @@ pub struct ReadmeDoctests;
 /// and the messages of the errors, write a date with it, so all of them
 /// write a date in one format. The values need not name a day: an error
 /// writes its input as it is, such as `1399-13-140`.
+///
+/// A width, a fill, an alignment, and a precision of a format string apply
+/// to the whole text, as for a `str`: `{:>12}` gives `  1403-01-01`. So
+/// `fmt` first writes the text to a [`Text`], then calls
+/// [`fmt::Formatter::pad`].
 struct YearMonthDay((i32, u8, u8));
 
 impl fmt::Display for YearMonthDay {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let (year, month, day) = self.0;
-        write!(f, "{year}-{month:02}-{day:02}")
+        let mut text = Text::default();
+        write!(text, "{year}-{month:02}-{day:02}")?;
+        f.pad(text.as_str()?)
+    }
+}
+
+/// The text of a [`YearMonthDay`], in a buffer on the stack, so that its
+/// `fmt` needs no `String`.
+#[derive(Default)]
+struct Text {
+    bytes: [u8; TEXT_CAPACITY],
+    len: usize,
+}
+
+/// The length of the longest text of a [`YearMonthDay`]: a minus sign and
+/// ten digits of the year, two hyphens, and three digits each of the month
+/// and the day, as in `-2147483648-255-255`.
+const TEXT_CAPACITY: usize = 19;
+
+impl Text {
+    /// The text written so far.
+    fn as_str(&self) -> Result<&str, fmt::Error> {
+        std::str::from_utf8(&self.bytes[..self.len]).map_err(|_| fmt::Error)
+    }
+}
+
+impl fmt::Write for Text {
+    /// Adds `s` to the text, or gives an error when it does not fit.
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        let end = self.len + s.len();
+        self.bytes
+            .get_mut(self.len..end)
+            .ok_or(fmt::Error)?
+            .copy_from_slice(s.as_bytes());
+        self.len = end;
+        Ok(())
     }
 }
 

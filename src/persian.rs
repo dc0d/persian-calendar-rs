@@ -32,13 +32,15 @@ pub(crate) const LAST: (i32, u8, u8) = (LAST_YEAR, 12, 29);
 /// Dates compare in the order of time: an earlier date is less than a
 /// later date. `Display` writes a date as `<year>-<month>-<day>`, with
 /// the month and the day in two digits. The year has no leading zeros,
-/// and a negative year starts with a minus sign:
+/// and a negative year starts with a minus sign. A width and an alignment
+/// of a format string apply to the whole text:
 ///
 /// ```
 /// use persian_calendar::PersianDate;
 ///
 /// let date = PersianDate::new(1403, 1, 1)?;
 /// assert_eq!(date.to_string(), "1403-01-01");
+/// assert_eq!(format!("{date:>12}"), "  1403-01-01");
 /// assert_eq!(PersianDate::FIRST.to_string(), "-61-01-01");
 /// assert!(PersianDate::FIRST < date && date < PersianDate::LAST);
 /// # Ok::<(), persian_calendar::Error>(())
@@ -129,7 +131,9 @@ impl From<PersianDate> for GregorianDate {
 }
 
 impl fmt::Display for PersianDate {
-    /// Writes the date as `<year>-<month>-<day>`, such as `1403-01-01`.
+    /// Writes the date as `<year>-<month>-<day>`, such as `1403-01-01`. A
+    /// width, a fill, an alignment, and a precision of a format string apply
+    /// to the whole text, as for a `str`.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         fmt::Display::fmt(&YearMonthDay((self.year, self.month, self.day)), f)
     }
