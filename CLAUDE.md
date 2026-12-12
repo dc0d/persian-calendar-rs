@@ -36,7 +36,7 @@ Coverage needs `cargo-llvm-cov` 0.9.1, and the mutation testing needs `cargo-mut
 - Every change goes through a pull request. Do not commit to `main`.
 - Name every branch `<type>/<short-name>`: `feature/` for new behavior of the crate, `fix/` for the fix of a bug, and `chore/` for any other change, such as the setup, the docs, or the CI. For example `fix/leap-year-message`.
 - The crate has no runtime dependencies. Only `[dev-dependencies]` has crates.
-- The library uses only `core`, not `std` or `alloc`: `#![no_std]` is in `src/lib.rs`, and no file of `src/` has `extern crate`. `make wasm` checks it. Its build for `wasm32v1-none`, which has no `std`, fails when the library uses `std`, and its `grep` fails on `extern crate`. `WASM_TARGETS` in the `Makefile` and `targets` in `rust-toolchain.toml` list the same targets.
+- The library uses only `core`, not `std` or `alloc`: `#![no_std]` is in `src/lib.rs`, and no file of `src/` has `extern crate`. `make wasm` checks it. Its build for `wasm32v1-none`, which has no `std`, fails when the library uses `std`, and its `grep` fails on `extern crate`. `WASM_TARGETS` in the `Makefile` and `targets` in `rust-toolchain.toml` list the same targets. So the categories `no-std` and `no-std::no-alloc` of `Cargo.toml` stay true.
 - `#![forbid(unsafe_code)]` is in `src/lib.rs` and in each file of `tests/`.
 - The lints are in `[lints]` of `Cargo.toml`: the `pedantic` group of clippy. `make lint` fails on any warning.
 - The tests cover at least 90% of the lines. `COVERAGE_MIN` in the `Makefile` sets the limit.
