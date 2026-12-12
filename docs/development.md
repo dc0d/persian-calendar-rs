@@ -20,6 +20,7 @@ Then enable the pre-commit hook, once per clone: `make hooks`. The hook runs `ma
 
 | Target | Command | Fails when |
 | --- | --- | --- |
+| `make rust-version` | `sed` reads `rust-version` in `Cargo.toml` and `channel` in `rust-toolchain.toml` | The two have a different major or minor version, such as `1.98` and `1.99.1`, or a file has no such line. Only the major and the minor version count: `1.99` and `1.99.1` pass. When you change the toolchain, change `rust-version` too. |
 | `make format-check` | `cargo fmt --all --check` | The code is not formatted. `make format` formats it. |
 | `make lint` | `cargo clippy --all-targets -- -D warnings` | Clippy gives a warning, also from its `pedantic` group. |
 | `make doc` | `cargo doc --no-deps --document-private-items`, with `RUSTDOCFLAGS="-D warnings"` | Rustdoc gives a warning, for example for a broken link. The docs of the private items are built too. |
@@ -57,5 +58,5 @@ Set a make variable on the command line, for example `make ci CI_CHECKS=lint`.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `COVERAGE_MIN` | `90` | The minimum percent of lines that the tests cover. |
-| `CI_CHECKS` | the five checks | The checks that `make ci` runs. |
+| `CI_CHECKS` | the six checks | The checks that `make ci` runs. |
 | `CARGO_FLAGS` | empty | More cargo flags, for example `--locked`. |

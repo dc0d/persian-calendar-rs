@@ -21,7 +21,7 @@ The crate is at the root of the repository. There is no workspace.
 
 ## Commands
 
-- All checks: `make ci`. It runs the format check (`make format-check`), clippy (`make lint`), the docs with the private items (`make doc`), the doctests (`make doctest`), and the other tests under coverage (`make coverage`). It prints `ok   <check>` for each check that passes. At the first check that fails, it prints the output of that check, without the lines of the tests that pass, then `FAIL <check> (full output: .ci-logs/<check>.log)`, and stops with an error. Read the log only when the printed output is not enough. `make ci CI_CHECKS=<check>` runs only that check.
+- All checks: `make ci`. It runs the check of `rust-version` (`make rust-version`), the format check (`make format-check`), clippy (`make lint`), the docs with the private items (`make doc`), the doctests (`make doctest`), and the other tests under coverage (`make coverage`). It prints `ok   <check>` for each check that passes. At the first check that fails, it prints the output of that check, without the lines of the tests that pass, then `FAIL <check> (full output: .ci-logs/<check>.log)`, and stops with an error. Read the log only when the printed output is not enough. `make ci CI_CHECKS=<check>` runs only that check.
 - The tests, with the full output: `make test`.
 - Format the code: `make format`.
 - Accept the approval snapshot: `make snapshots`, then review it with `git diff`.
@@ -45,6 +45,7 @@ Coverage needs `cargo-llvm-cov` 0.9.1, and the mutation testing needs `cargo-mut
 - Each action that a workflow uses from outside this repository is pinned to a full commit SHA, with its version in a comment.
 - `publish = false` in `Cargo.toml` makes `cargo publish` refuse the crate. Change it only in the issue of the release.
 - The version of the crate is in `Cargo.toml`. Change it only when the owner asks.
+- `rust-version` in `Cargo.toml` has the major and minor version of the channel in `rust-toolchain.toml`, such as `1.99` for `1.99.1`. A change of the toolchain changes both. `make rust-version` checks it.
 - Docs, doc comments, and messages use plain English: short sentences, simple tenses, and one word for one thing. An error message names the input.
 - The title of a commit or of a pull request is one sentence in the imperative that tells what the change does.
 
