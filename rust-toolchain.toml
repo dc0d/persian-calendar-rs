@@ -1,6 +1,7 @@
 [toolchain]
 channel = "1.99.1"
 components = ["rustfmt", "clippy", "llvm-tools", "rust-analyzer"]
-# The targets of `make wasm`. WASM_TARGETS in the Makefile lists the same targets.
+# The targets of `make wasm`. WASM_TARGETS in the Makefile lists the same targets, in the same order, and
+# `make wasm` fails when the two lists differ.
 targets = ["wasm32-unknown-unknown", "wasm32-wasip2", "wasm32v1-none"]
 profile = "minimal"

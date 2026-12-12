@@ -12,8 +12,9 @@ LOCKED_FLAGS = $(filter-out --locked,$(CARGO_FLAGS)) --locked
 CI_FLAGS = $(filter-out --quiet -q,$(LOCKED_FLAGS)) $(if $(filter --verbose -v -vv,$(CARGO_FLAGS)),,--quiet)
 # The checks of `make ci`, in order. Each one is a target of this Makefile; `make ci CI_CHECKS=lint` runs only lint.
 CI_CHECKS = rust-version format-check lint wasm doc doctest coverage
-# The targets of `make wasm`. rust-toolchain.toml installs the same targets. wasm32v1-none has no std, so its build
-# fails when the library uses std.
+# The targets of `make wasm`. rust-toolchain.toml installs the same targets, and `make wasm` fails when its list
+# `targets` does not have them in the same order. wasm32v1-none has no std, so its build fails when the library uses
+# std.
 WASM_TARGETS = wasm32-unknown-unknown wasm32-wasip2 wasm32v1-none
 # rust-version in Cargo.toml and the channel in rust-toolchain.toml, each with only its major and minor version, such
 # as 1.99 for 1.99.1. Each one is empty when its file has no line of this form.
@@ -68,6 +69,7 @@ rust-version: ## Check that rust-version in Cargo.toml has the major and minor v
 		echo "rust-version in Cargo.toml must have the major and minor version of the channel in rust-toolchain.toml:"; \
 		echo "  Cargo.toml:          $$(grep '^rust-version' Cargo.toml)"; \
 		echo "  rust-toolchain.toml: $$(grep '^channel' rust-toolchain.toml)"; \
+		echo 'This check reads only the lines rust-version = "X.Y[.Z]" and channel = "X.Y[.Z]", with single spaces and nothing after the closing quote.'; \
 		exit 1; \
 	fi
 
@@ -75,9 +77,20 @@ lint: ## Run clippy and fail on any warning
 	$(CARGO) clippy --all-targets $(CARGO_FLAGS) -- -D warnings
 
 # The build for wasm32v1-none fails when the library uses std, but not when it uses alloc: a library needs no
-# allocator. So the grep keeps `extern crate` out of src/, and the library uses only core.
+# allocator. So the grep keeps `extern crate` out of src/, and the library uses only core. grep exits with 1 when it
+# finds no line, and with 2 when it fails, so only 1 passes. Then the recipe writes the line `targets = [...]` from
+# WASM_TARGETS and fails when rust-toolchain.toml does not have that exact line.
 wasm: ## Build the library for the WebAssembly targets, and fail when it uses std or alloc
-	@if grep -rn 'extern crate' src; then echo "src/ must not have extern crate: the library uses only core"; exit 1; fi
+	@grep -rnE 'extern[[:space:]]+crate' src; status=$$?; \
+	if [ $$status -eq 0 ]; then echo "src/ must not have extern crate: the library uses only core"; exit 1; fi; \
+	if [ $$status -ne 1 ]; then echo "grep failed on src/ with status $$status"; exit 1; fi
+	@line="targets = [$$(printf '"%s", ' $(WASM_TARGETS) | sed 's/, $$//')]"; \
+	if ! grep -qFx "$$line" rust-toolchain.toml; then \
+		echo "WASM_TARGETS in the Makefile and targets in rust-toolchain.toml must list the same targets, in the same order:"; \
+		echo "  Makefile:            WASM_TARGETS = $(WASM_TARGETS)"; \
+		echo "  rust-toolchain.toml: $$(grep '^targets' rust-toolchain.toml)"; \
+		exit 1; \
+	fi
 	$(CARGO) build --lib $(addprefix --target ,$(WASM_TARGETS)) $(CARGO_FLAGS)
 
 format: ## Format the code
