@@ -20,8 +20,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install the Rust toolchain of rust-toolchain.toml
-        run: rustup toolchain install && cargo --version
+      - name: Install the Rust toolchain of rust-toolchain.toml, with its components and targets
+        run: rustup toolchain install && cargo --version && rustup target list --installed
       # The binary of the release, in place of `cargo install`, which would compile it on every run.
       - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
         with:

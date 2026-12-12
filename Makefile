@@ -11,7 +11,10 @@ LOCKED_FLAGS = $(filter-out --locked,$(CARGO_FLAGS)) --locked
 # `--quiet --quiet`, and --quiet together with --verbose.
 CI_FLAGS = $(filter-out --quiet -q,$(LOCKED_FLAGS)) $(if $(filter --verbose -v -vv,$(CARGO_FLAGS)),,--quiet)
 # The checks of `make ci`, in order. Each one is a target of this Makefile; `make ci CI_CHECKS=lint` runs only lint.
-CI_CHECKS = rust-version format-check lint doc doctest coverage
+CI_CHECKS = rust-version format-check lint wasm doc doctest coverage
+# The targets of `make wasm`. rust-toolchain.toml installs the same targets. wasm32v1-none has no std, so its build
+# fails when the library uses std.
+WASM_TARGETS = wasm32-unknown-unknown wasm32-wasip2 wasm32v1-none
 # rust-version in Cargo.toml and the channel in rust-toolchain.toml, each with only its major and minor version, such
 # as 1.99 for 1.99.1. Each one is empty when its file has no line of this form.
 RUST_VERSION = $(shell sed -nE 's/^rust-version = "([0-9]+\.[0-9]+)(\.[0-9]+)?"$$/\1/p' Cargo.toml)
@@ -27,7 +30,7 @@ CI_PASSED = ^running [0-9]+ tests?$$|^[.i]+( [0-9]+/[0-9]+)?$$|^test result: ok
 
 .DEFAULT_GOAL := help
 
-.PHONY: help hooks build check test doctest snapshots mutants rust-version lint format format-check doc doc-open coverage coverage-html ci clean
+.PHONY: help hooks build check test doctest snapshots mutants rust-version lint wasm format format-check doc doc-open coverage coverage-html ci clean
 
 help: ## List the targets
 	@awk 'BEGIN { FS = ":.*## " } /^[a-z][a-z-]*:.*## / { printf "  %-14s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -70,6 +73,12 @@ rust-version: ## Check that rust-version in Cargo.toml has the major and minor v
 
 lint: ## Run clippy and fail on any warning
 	$(CARGO) clippy --all-targets $(CARGO_FLAGS) -- -D warnings
+
+# The build for wasm32v1-none fails when the library uses std, but not when it uses alloc: a library needs no
+# allocator. So the grep keeps `extern crate` out of src/, and the library uses only core.
+wasm: ## Build the library for the WebAssembly targets, and fail when it uses std or alloc
+	@if grep -rn 'extern crate' src; then echo "src/ must not have extern crate: the library uses only core"; exit 1; fi
+	$(CARGO) build --lib $(addprefix --target ,$(WASM_TARGETS)) $(CARGO_FLAGS)
 
 format: ## Format the code
 	$(CARGO) fmt --all

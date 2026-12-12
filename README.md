@@ -1,6 +1,6 @@
 # persian-calendar
 
-`persian-calendar` is a Rust library. It converts dates between the Persian (Solar Hijri) calendar and the Gregorian calendar, and tells whether a Persian year is a leap year. It has no runtime dependencies and no unsafe code, and no input makes it panic.
+`persian-calendar` is a Rust library. It converts dates between the Persian (Solar Hijri) calendar and the Gregorian calendar, and tells whether a Persian year is a leap year. It has no runtime dependencies and no unsafe code, and no input makes it panic. It is `no_std`: it uses only `core`, so it needs neither the standard library nor an allocator. It builds for the WebAssembly targets `wasm32-unknown-unknown`, `wasm32-wasip2`, and `wasm32v1-none`.
 
 ## Range
 
@@ -12,7 +12,7 @@ The fields of a date are private, and each public way to get a date gives a date
 
 ## Errors
 
-`PersianDate::new` and `GregorianDate::new` give an error for a date that does not exist, such as Persian 1400-12-30, and for a date outside the range, such as Persian 3178-01-01. `is_leap_year` gives an error for a year outside the range, such as -62. `Error::kind` tells the errors apart: `ErrorKind::DoesNotExist` or `ErrorKind::OutOfRange`. A later version can add a kind, so a `match` on `ErrorKind` needs a wildcard arm. The message of an error names the input, and writes a date in the format of `Display`.
+`PersianDate::new` and `GregorianDate::new` give an error for a date that does not exist, such as Persian 1400-12-30, and for a date outside the range, such as Persian 3178-01-01. `is_leap_year` gives an error for a year outside the range, such as -62. `Error::kind` tells the errors apart: `ErrorKind::DoesNotExist` or `ErrorKind::OutOfRange`. A later version can add a kind, so a `match` on `ErrorKind` needs a wildcard arm. The message of an error names the input, and writes a date in the format of `Display`. `Error` implements `core::error::Error`, which is the same trait as `std::error::Error`.
 
 ## Example
 
