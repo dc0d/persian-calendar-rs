@@ -1,6 +1,6 @@
 //! The date of the Persian calendar, and its leap years.
 
-use std::fmt;
+use core::fmt;
 
 use crate::borkowski::{self, FIRST_YEAR, LAST_YEAR};
 use crate::error::{Error, ErrorKind, Input};

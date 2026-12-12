@@ -1,6 +1,6 @@
 //! The error of a date or of a Persian year.
 
-use std::fmt;
+use core::fmt;
 
 use crate::borkowski::{FIRST_YEAR, LAST_YEAR};
 use crate::{YearMonthDay, gregorian, persian};
@@ -123,7 +123,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl std::error::Error for Error {}
+impl core::error::Error for Error {}
 
 /// The input of an error, for its message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

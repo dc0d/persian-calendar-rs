@@ -1,6 +1,6 @@
 //! The date of the proleptic Gregorian calendar.
 
-use std::fmt;
+use core::fmt;
 
 use crate::error::{Error, ErrorKind, Input};
 use crate::{PersianDate, YearMonthDay, borkowski, month_or_day};

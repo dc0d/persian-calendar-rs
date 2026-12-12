@@ -8,7 +8,7 @@ This guide tells a contributor which tools to install, how to run each check, an
 | --- | --- | --- |
 | git and make | any recent version | On macOS: `xcode-select --install`. |
 | rustup | 1.29.3 or newer | See <https://rustup.rs>. |
-| Rust | 1.99.1, with rustfmt, clippy, llvm-tools, and rust-analyzer | `rust-toolchain.toml` pins it. On the first `cargo` command in the clone, rustup installs it. |
+| Rust | 1.99.1, with rustfmt, clippy, llvm-tools, and rust-analyzer, and the targets `wasm32-unknown-unknown`, `wasm32-wasip2`, and `wasm32v1-none` | `rust-toolchain.toml` pins it. On the first `cargo` command in the clone, rustup installs it, with its components and its targets. If `make wasm` says that a target may not be installed, run `rustup target add <target>` in the clone. |
 | cargo-llvm-cov | 0.9.1 | `cargo install cargo-llvm-cov --version 0.9.1 --locked` |
 | cargo-mutants | 27.1.0 | `cargo install cargo-mutants --version 27.1.0 --locked` |
 
@@ -20,8 +20,10 @@ Then enable the pre-commit hook, once per clone: `make hooks`. The hook runs `ma
 
 | Target | Command | Fails when |
 | --- | --- | --- |
+| `make rust-version` | `sed` reads `rust-version` in `Cargo.toml` and `channel` in `rust-toolchain.toml` | The two have a different major or minor version, such as `1.98` and `1.99.1`, or a file has no such line. Only the major and the minor version count: `1.99` and `1.99.1` pass. When you change the toolchain, change `rust-version` too. |
 | `make format-check` | `cargo fmt --all --check` | The code is not formatted. `make format` formats it. |
 | `make lint` | `cargo clippy --all-targets -- -D warnings` | Clippy gives a warning, also from its `pedantic` group. |
+| `make wasm` | `cargo build --lib`, with a `--target` for each of `wasm32-unknown-unknown`, `wasm32-wasip2`, and `wasm32v1-none`, after a `grep` for `extern crate` in `src/` and a comparison of `WASM_TARGETS` in the `Makefile` with `targets` in `rust-toolchain.toml` | The library does not build for one of the targets, for example because it uses `std`: `wasm32v1-none` has no `std`. Or a file of `src/` has `extern crate`, for example to use `alloc`. Or the two lists of targets do not have the same targets in the same order. |
 | `make doc` | `cargo doc --no-deps --document-private-items`, with `RUSTDOCFLAGS="-D warnings"` | Rustdoc gives a warning, for example for a broken link. The docs of the private items are built too. |
 | `make doctest` | `cargo test --doc` | An example of the docs or of `README.md` fails, or a `compile_fail` example compiles. |
 | `make coverage` | `cargo llvm-cov --fail-under-lines 90` | A test fails, or the tests cover less than 90% of the lines. |
@@ -37,7 +39,7 @@ Two checks are not in `make ci`:
 
 ## CI
 
-`.github/workflows/ci.yml` runs `make ci` on each pull request, on the latest Ubuntu runner of GitHub. It installs the toolchain of `rust-toolchain.toml` and cargo-llvm-cov 0.9.1. It does not run `make mutants`.
+`.github/workflows/ci.yml` runs `make ci` on each pull request, on the latest Ubuntu runner of GitHub. It installs the toolchain of `rust-toolchain.toml`, with its components and its targets, and cargo-llvm-cov 0.9.1. It does not run `make mutants`.
 
 ## Make a change
 
@@ -57,5 +59,5 @@ Set a make variable on the command line, for example `make ci CI_CHECKS=lint`.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `COVERAGE_MIN` | `90` | The minimum percent of lines that the tests cover. |
-| `CI_CHECKS` | the five checks | The checks that `make ci` runs. |
+| `CI_CHECKS` | the seven checks | The checks that `make ci` runs. |
 | `CARGO_FLAGS` | empty | More cargo flags, for example `--locked`. |

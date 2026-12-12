@@ -1,4 +1,4 @@
-//! Conversion of dates between the Persian (Solar Hijri) calendar and the
+//! Conversion of dates between the Persian calendar and the
 //! Gregorian calendar, and the leap years of the Persian calendar.
 //!
 //! The supported range is the Persian years -61 to 3177: from the Persian date
@@ -24,6 +24,12 @@
 //! and a width of a format string pads the whole text. The messages of the
 //! errors write a date in the same format. The dates, [`Error`], and
 //! [`ErrorKind`] implement `Hash`, `Send`, and `Sync`.
+//!
+//! The crate is `no_std`: it uses only `core`, so it needs neither the
+//! standard library nor an allocator. It builds for the WebAssembly targets
+//! `wasm32-unknown-unknown`, `wasm32-wasip2`, and `wasm32v1-none`. [`Error`]
+//! implements `core::error::Error`, which is the same trait as
+//! `std::error::Error`.
 //!
 //! [`Error::kind`] tells the errors apart. A later version can add a kind,
 //! so a `match` on an [`ErrorKind`] needs a wildcard arm. The kinds are:
@@ -99,9 +105,10 @@
 //! <https://github.com/persiancal/official-data>, from the calculations of the
 //! Geophysics Institute of the University of Tehran.
 
+#![no_std]
 #![forbid(unsafe_code)]
 
-use std::fmt::{self, Write as _};
+use core::fmt::{self, Write as _};
 
 mod borkowski;
 mod error;
@@ -166,7 +173,7 @@ const TEXT_CAPACITY: usize = 19;
 impl Text {
     /// The text written so far.
     fn as_str(&self) -> Result<&str, fmt::Error> {
-        std::str::from_utf8(&self.bytes[..self.len]).map_err(|_| fmt::Error)
+        core::str::from_utf8(&self.bytes[..self.len]).map_err(|_| fmt::Error)
     }
 }
 

@@ -28,3 +28,6 @@ rustc-ice-*.txt
 
 # Made by make ci
 /.ci-logs/
+
+# Local settings of Claude Code
+/.claude/
