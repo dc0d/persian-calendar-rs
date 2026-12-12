@@ -1,8 +1,10 @@
 //! The date of the Persian calendar, and its leap years.
 
+use std::fmt;
+
 use crate::borkowski::{self, FIRST_YEAR, LAST_YEAR};
 use crate::error::{Error, ErrorKind, Input};
-use crate::{GregorianDate, month_or_day};
+use crate::{GregorianDate, YearMonthDay, month_or_day};
 
 /// The first day of the range.
 pub(crate) const FIRST: (i32, u8, u8) = (FIRST_YEAR, 1, 1);
@@ -11,19 +13,49 @@ pub(crate) const FIRST: (i32, u8, u8) = (FIRST_YEAR, 1, 1);
 /// not a leap year.
 pub(crate) const LAST: (i32, u8, u8) = (LAST_YEAR, 12, 29);
 
-/// A date of the Persian calendar, from -61-01-01 to 3177-12-29.
+/// A date of the Persian calendar, from -0061-01-01 to 3177-12-29.
 ///
 /// The months 1 to 6 (Farvardin to Shahrivar) have 31 days, the months 7 to
 /// 11 (Mehr to Bahman) have 30 days, and the month 12 (Esfand) has 29 days, or
-/// 30 days in a leap year. The only way to make a date is [`PersianDate::new`],
-/// so a value names a day of the range. A date cannot be written with its
-/// fields:
+/// 30 days in a leap year.
+///
+/// The fields of a date are private, and each public way to get a date
+/// gives a day of the range: [`PersianDate::new`] checks its input, and
+/// [`PersianDate::FIRST`], [`PersianDate::LAST`],
+/// [`GregorianDate::to_persian`], and `From<GregorianDate>` give days of
+/// the range. A date cannot be written with its fields:
 ///
 /// ```compile_fail
 /// let date = persian_calendar::PersianDate { year: 1400, month: 12, day: 30 };
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+///
+/// Dates compare in the order of time: an earlier date is less than a
+/// later date. `Display` writes a date as `<year>-<month>-<day>`, with
+/// the year in at least four digits and the month and the day in two
+/// digits. A negative year starts with a minus sign before its four
+/// digits. For the years 0 and later, the text of the dates sorts in the
+/// order of time. For two different negative years, it does not. A width
+/// and an alignment of a format string apply to the whole text:
+///
+/// ```
+/// use persian_calendar::PersianDate;
+///
+/// let date = PersianDate::new(1403, 1, 1)?;
+/// assert_eq!(date.to_string(), "1403-01-01");
+/// assert_eq!(format!("{date:>12}"), "  1403-01-01");
+/// assert_eq!(PersianDate::FIRST.to_string(), "-0061-01-01");
+/// assert!(PersianDate::FIRST < date && date < PersianDate::LAST);
+///
+/// let later = PersianDate::new(-10, 1, 1)?;
+/// assert!(PersianDate::FIRST < later);
+/// assert!(PersianDate::FIRST.to_string() > later.to_string());
+/// # Ok::<(), persian_calendar::Error>(())
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct PersianDate {
+    // The derived `PartialOrd` and `Ord` compare the fields in this order:
+    // the year, then the month, then the day. So they compare two dates in
+    // the order of time. Keep this order.
     year: i32,
     month: u8,
     day: u8,
@@ -33,8 +65,8 @@ impl PersianDate {
     // A bare FIRST or LAST is the constant of the module: an associated
     // constant is always written Self::FIRST.
 
-    /// The first day of the range: -61-01-01, which is the Gregorian date
-    /// 560-03-20.
+    /// The first day of the range: -0061-01-01, which is the Gregorian date
+    /// 0560-03-20.
     pub const FIRST: PersianDate = PersianDate {
         year: FIRST.0,
         month: FIRST.1,
@@ -93,6 +125,23 @@ impl PersianDate {
     pub fn to_gregorian(self) -> GregorianDate {
         let jdn = borkowski::jdn_of_persian(self.year, i32::from(self.month), i32::from(self.day));
         GregorianDate::from_algorithm(borkowski::gregorian_of_jdn(jdn))
+    }
+}
+
+impl From<PersianDate> for GregorianDate {
+    /// The same day in the Gregorian calendar, as
+    /// [`PersianDate::to_gregorian`] gives it.
+    fn from(date: PersianDate) -> Self {
+        date.to_gregorian()
+    }
+}
+
+impl fmt::Display for PersianDate {
+    /// Writes the date as `<year>-<month>-<day>`, such as `1403-01-01`. A
+    /// width, a fill, an alignment, and a precision of a format string apply
+    /// to the whole text, as for a `str`.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(&YearMonthDay((self.year, self.month, self.day)), f)
     }
 }
 

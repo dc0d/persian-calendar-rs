@@ -7,7 +7,7 @@ This repository holds the Rust library crate `persian-calendar`. The crate conve
 The crate is at the root of the repository. There is no workspace.
 
 - `Cargo.toml`: the metadata of the crate, its dev-dependencies, its lints, and the files of its package (`include`).
-- `src/lib.rs`: the docs of the crate, with its examples, and its five public items: `PersianDate`, `GregorianDate`, `is_leap_year`, `Error`, and `ErrorKind`. The modules are private.
+- `src/lib.rs`: the docs of the crate, with its examples, and its five public items: `PersianDate`, `GregorianDate`, `is_leap_year`, `Error`, and `ErrorKind`. The modules are private. It also holds `YearMonthDay`, the one private writer of a date as text, which the `Display` of the dates and the messages of the errors share.
 - `src/persian.rs`: `PersianDate` and `is_leap_year`.
 - `src/gregorian.rs`: `GregorianDate`.
 - `src/error.rs`: `Error`, `ErrorKind`, and the messages of the errors.
@@ -40,6 +40,7 @@ Coverage needs `cargo-llvm-cov` 0.9.1, and the mutation testing needs `cargo-mut
 - The lints are in `[lints]` of `Cargo.toml`: the `pedantic` group of clippy. `make lint` fails on any warning.
 - The tests cover at least 90% of the lines. `COVERAGE_MIN` in the `Makefile` sets the limit.
 - `make mutants` finds no missed mutant. cargo-mutants makes no mutant of a function named `new`, so the checks of `PersianDate::new` and `GregorianDate::new` are in a private function `check`.
+- `ErrorKind` stays `#[non_exhaustive]`, and `Error` stays without `Copy`, so a later version can add a kind, or add to an error, without a break for callers. `Error` implements `Clone`, `PartialEq`, `Eq`, and `Hash`, and `tests/traits.rs` checks it, so what a later version adds to an error must implement them too. The fields of a date stay in the order `year`, `month`, `day`: the derived `PartialOrd` and `Ord` compare them in that order.
 - The results of the conversions change only when an issue asks for it. The approval snapshot and the fixtures catch a change.
 - Each action that a workflow uses from outside this repository is pinned to a full commit SHA, with its version in a comment.
 - `publish = false` in `Cargo.toml` makes `cargo publish` refuse the crate. Change it only in the issue of the release.
