@@ -11,7 +11,7 @@ pub(crate) const FIRST: (i32, u8, u8) = (560, 3, 20);
 /// The last day of the range: 29 Esfand of the Persian year 3177.
 pub(crate) const LAST: (i32, u8, u8) = (3799, 3, 19);
 
-/// A date of the proleptic Gregorian calendar, from 560-03-20 to 3799-03-19.
+/// A date of the proleptic Gregorian calendar, from 0560-03-20 to 3799-03-19.
 ///
 /// The leap rule of the Gregorian calendar also applies before 15 October
 /// 1582: a year is a leap year when it is a multiple of 4, but not of 100,
@@ -29,8 +29,9 @@ pub(crate) const LAST: (i32, u8, u8) = (3799, 3, 19);
 ///
 /// Dates compare in the order of time: an earlier date is less than a
 /// later date. `Display` writes a date as `<year>-<month>-<day>`, with
-/// the month and the day in two digits. The year has no leading zeros.
-/// A width and an alignment of a format string apply to the whole text:
+/// the year in four digits and the month and the day in two digits. So the
+/// text of the dates sorts in the order of time. A width and an alignment
+/// of a format string apply to the whole text:
 ///
 /// ```
 /// use persian_calendar::GregorianDate;
@@ -38,8 +39,9 @@ pub(crate) const LAST: (i32, u8, u8) = (3799, 3, 19);
 /// let date = GregorianDate::new(2020, 5, 29)?;
 /// assert_eq!(date.to_string(), "2020-05-29");
 /// assert_eq!(format!("{date:>12}"), "  2020-05-29");
-/// assert_eq!(GregorianDate::FIRST.to_string(), "560-03-20");
+/// assert_eq!(GregorianDate::FIRST.to_string(), "0560-03-20");
 /// assert!(GregorianDate::FIRST < date && date < GregorianDate::LAST);
+/// assert!(GregorianDate::FIRST.to_string() < date.to_string());
 /// # Ok::<(), persian_calendar::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -56,8 +58,8 @@ impl GregorianDate {
     // A bare FIRST or LAST is the constant of the module: an associated
     // constant is always written Self::FIRST.
 
-    /// The first day of the range: 560-03-20, which is the Persian date
-    /// -61-01-01.
+    /// The first day of the range: 0560-03-20, which is the Persian date
+    /// -0061-01-01.
     pub const FIRST: GregorianDate = GregorianDate {
         year: FIRST.0,
         month: FIRST.1,
@@ -77,7 +79,7 @@ impl GregorianDate {
     ///
     /// It gives [`ErrorKind::DoesNotExist`] when the date does not exist, such
     /// as 2021-02-30 or 2023-02-29, and [`ErrorKind::OutOfRange`] when it is
-    /// outside 560-03-20 to 3799-03-19.
+    /// outside 0560-03-20 to 3799-03-19.
     pub fn new(year: i32, month: u8, day: u8) -> Result<Self, Error> {
         check(year, month, day)
             .map_err(|kind| Error::new(kind, Input::Gregorian { year, month, day }))?;

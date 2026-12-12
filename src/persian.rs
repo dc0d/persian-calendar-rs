@@ -13,7 +13,7 @@ pub(crate) const FIRST: (i32, u8, u8) = (FIRST_YEAR, 1, 1);
 /// not a leap year.
 pub(crate) const LAST: (i32, u8, u8) = (LAST_YEAR, 12, 29);
 
-/// A date of the Persian calendar, from -61-01-01 to 3177-12-29.
+/// A date of the Persian calendar, from -0061-01-01 to 3177-12-29.
 ///
 /// The months 1 to 6 (Farvardin to Shahrivar) have 31 days, the months 7 to
 /// 11 (Mehr to Bahman) have 30 days, and the month 12 (Esfand) has 29 days, or
@@ -31,9 +31,11 @@ pub(crate) const LAST: (i32, u8, u8) = (LAST_YEAR, 12, 29);
 ///
 /// Dates compare in the order of time: an earlier date is less than a
 /// later date. `Display` writes a date as `<year>-<month>-<day>`, with
-/// the month and the day in two digits. The year has no leading zeros,
-/// and a negative year starts with a minus sign. A width and an alignment
-/// of a format string apply to the whole text:
+/// the year in at least four digits and the month and the day in two
+/// digits. A negative year starts with a minus sign before its four
+/// digits. For the years 0 and later, the text of the dates sorts in the
+/// order of time. For two different negative years, it does not. A width
+/// and an alignment of a format string apply to the whole text:
 ///
 /// ```
 /// use persian_calendar::PersianDate;
@@ -41,8 +43,12 @@ pub(crate) const LAST: (i32, u8, u8) = (LAST_YEAR, 12, 29);
 /// let date = PersianDate::new(1403, 1, 1)?;
 /// assert_eq!(date.to_string(), "1403-01-01");
 /// assert_eq!(format!("{date:>12}"), "  1403-01-01");
-/// assert_eq!(PersianDate::FIRST.to_string(), "-61-01-01");
+/// assert_eq!(PersianDate::FIRST.to_string(), "-0061-01-01");
 /// assert!(PersianDate::FIRST < date && date < PersianDate::LAST);
+///
+/// let later = PersianDate::new(-10, 1, 1)?;
+/// assert!(PersianDate::FIRST < later);
+/// assert!(PersianDate::FIRST.to_string() > later.to_string());
 /// # Ok::<(), persian_calendar::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -59,8 +65,8 @@ impl PersianDate {
     // A bare FIRST or LAST is the constant of the module: an associated
     // constant is always written Self::FIRST.
 
-    /// The first day of the range: -61-01-01, which is the Gregorian date
-    /// 560-03-20.
+    /// The first day of the range: -0061-01-01, which is the Gregorian date
+    /// 0560-03-20.
     pub const FIRST: PersianDate = PersianDate {
         year: FIRST.0,
         month: FIRST.1,

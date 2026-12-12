@@ -9,6 +9,8 @@
 //! 4. Each year, month, and day gives a date or an error, and never a panic.
 //! 5. Two dates compare in the same order in both calendars: the order
 //!    of time.
+//! 6. The text of two Gregorian dates, and of two Persian dates of the
+//!    years 0 and later, sorts in the order of time.
 //!
 //! The next day of a date comes only from `new`, as a caller would find
 //! it. The walk over every day of the range also checks `From`, and that
@@ -169,6 +171,25 @@ proptest! {
         b in gregorian_date()
     ) {
         prop_assert_eq!(a.cmp(&b), a.to_persian().cmp(&b.to_persian()));
+    }
+
+    /// Rule 6, for the Gregorian calendar.
+    #[test]
+    fn the_text_of_two_gregorian_dates_sorts_in_the_order_of_time(
+        a in gregorian_date(),
+        b in gregorian_date()
+    ) {
+        prop_assert_eq!(a.to_string().cmp(&b.to_string()), a.cmp(&b));
+    }
+
+    /// Rule 6, for the Persian calendar.
+    #[test]
+    fn the_text_of_two_persian_dates_of_the_years_0_and_later_sorts_in_the_order_of_time(
+        a in persian_date(),
+        b in persian_date()
+    ) {
+        prop_assume!(a.year() >= 0 && b.year() >= 0);
+        prop_assert_eq!(a.to_string().cmp(&b.to_string()), a.cmp(&b));
     }
 
     /// Rule 2. After the last day of the range, both sides are `None`.

@@ -63,12 +63,14 @@ fn error_kinds_are_keys_of_a_hash_set() {
 
 #[test]
 fn display_writes_the_year_the_month_and_the_day() {
-    assert_eq!(PersianDate::FIRST.to_string(), "-61-01-01");
+    assert_eq!(PersianDate::FIRST.to_string(), "-0061-01-01");
     assert_eq!(PersianDate::LAST.to_string(), "3177-12-29");
-    assert_eq!(GregorianDate::FIRST.to_string(), "560-03-20");
+    assert_eq!(GregorianDate::FIRST.to_string(), "0560-03-20");
     assert_eq!(GregorianDate::LAST.to_string(), "3799-03-19");
     assert_eq!(persian(1403, 1, 1).to_string(), "1403-01-01");
     assert_eq!(gregorian(2020, 5, 29).to_string(), "2020-05-29");
+    assert_eq!(persian(0, 1, 1).to_string(), "0000-01-01");
+    assert_eq!(persian(-1, 1, 1).to_string(), "-0001-01-01");
 }
 
 #[test]
@@ -81,6 +83,7 @@ fn display_pads_the_whole_date() {
     assert_eq!(format!("[{date:4}]"), "[1403-01-01]");
     assert_eq!(format!("[{date:.4}]"), "[1403]");
     assert_eq!(format!("[{:>12}]", GregorianDate::LAST), "[  3799-03-19]");
+    assert_eq!(format!("[{:>12}]", PersianDate::FIRST), "[ -0061-01-01]");
 }
 
 #[test]
@@ -96,7 +99,7 @@ fn a_message_writes_a_date_as_display_does() {
     assert_eq!(
         GregorianDate::new(560, 3, 19).unwrap_err().to_string(),
         format!(
-            "the Gregorian date 560-03-19 is outside the supported range, {} to {}",
+            "the Gregorian date 0560-03-19 is outside the supported range, {} to {}",
             GregorianDate::FIRST,
             GregorianDate::LAST
         )

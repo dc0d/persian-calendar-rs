@@ -43,7 +43,7 @@ pub enum ErrorKind {
     /// the Persian date 1400-12-30 or the Gregorian date 2023-02-29.
     DoesNotExist,
     /// The date, or the Persian year, is outside the supported range: the
-    /// Persian years -61 to 3177, which are the Gregorian dates 560-03-20 to
+    /// Persian years -61 to 3177, which are the Gregorian dates 0560-03-20 to
     /// 3799-03-19.
     OutOfRange,
 }

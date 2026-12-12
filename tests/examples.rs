@@ -155,11 +155,11 @@ fn messages() {
     );
     assert_eq!(
         persian_error(3178, 1, 1).to_string(),
-        "the Persian date 3178-01-01 is outside the supported range, -61-01-01 to 3177-12-29"
+        "the Persian date 3178-01-01 is outside the supported range, -0061-01-01 to 3177-12-29"
     );
     assert_eq!(
         gregorian_error(560, 3, 19).to_string(),
-        "the Gregorian date 560-03-19 is outside the supported range, 560-03-20 to 3799-03-19"
+        "the Gregorian date 0560-03-19 is outside the supported range, 0560-03-20 to 3799-03-19"
     );
     assert_eq!(
         is_leap_year(3178).unwrap_err().to_string(),
@@ -175,7 +175,7 @@ fn messages_name_the_input_as_it_is() {
     );
     assert_eq!(
         gregorian_error(-5, 0, 1).to_string(),
-        "the Gregorian date -5-00-01 does not exist"
+        "the Gregorian date -0005-00-01 does not exist"
     );
     assert_eq!(
         persian_error(i32::MIN, u8::MAX, u8::MAX).to_string(),
