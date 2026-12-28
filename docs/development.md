@@ -1,6 +1,6 @@
 # Development
 
-This guide tells a contributor which tools to install, how to run each check, and how to make a change.
+This guide tells a contributor which tools to install, how to run each check, how to make a change, and how to make a release.
 
 ## Tools
 
@@ -39,7 +39,7 @@ Two checks are not in `make ci`:
 
 ## CI
 
-`.github/workflows/ci.yml` runs `make ci` on each pull request, on the latest Ubuntu runner of GitHub. It installs the toolchain of `rust-toolchain.toml`, with its components and its targets, and cargo-llvm-cov 0.9.1. It does not run `make mutants`.
+`.github/workflows/ci.yml` runs `make ci` on each pull request, on the latest Ubuntu runner of GitHub. It installs the toolchain of `rust-toolchain.toml`, with its components and its targets, and cargo-llvm-cov 0.9.1. It does not run `make mutants`. `.github/workflows/release.yml` also runs `make ci`, before it publishes a version: see [Make a release](#make-a-release).
 
 ## Make a change
 
@@ -51,6 +51,20 @@ Two checks are not in `make ci`:
 6. When a change of the approval table is on purpose, run `make snapshots`, and review `git diff`.
 7. Open a pull request. The CI workflow must pass.
 8. The owner reviews and merges the pull request.
+
+## Make a release
+
+Only the workflow `.github/workflows/release.yml` publishes the crate on crates.io, and only the owner starts it. Do not run `cargo publish` on your own machine, except with `--dry-run`. A published version is permanent: nobody can overwrite it.
+
+1. Change `version` in `Cargo.toml`, and run `make check`, which writes the new version to `Cargo.lock`. Merge the change with a pull request.
+2. On GitHub, open Actions, then Release, then "Run workflow". Keep the branch `main`, type the version, and start the run. The command `gh workflow run release.yml --ref main -f version=<version>` does the same.
+3. Wait until the run passes.
+
+The job "Check" fails when the run is not on `main`, when the typed version is not the version in `Cargo.toml`, when `make ci` fails, or when the dry run of `cargo publish` fails. Then the workflow publishes nothing. The job "Publish, tag, and release" publishes the version, pushes the tag `v<version>` on the published commit, and creates the GitHub release of the tag. It reads the token of crates.io from the secret `CARGO_REGISTRY_TOKEN` of the GitHub environment `release`, which only `main` can use.
+
+When a run fails, correct the cause, and start the workflow again with the same version. When crates.io already has the version, the workflow publishes nothing, and makes only the tag or the GitHub release that is missing. When `Cargo.toml` on `main` already has a newer version, use "Re-run failed jobs" on the failed run instead.
+
+GitHub refuses the tag when `main` has changed a file of `.github/workflows/` since the publish. Then the error of the run gives the command that pushes the tag. Run it in your clone, and start the workflow again.
 
 ## Make variables
 

@@ -1,6 +1,6 @@
 # persian-calendar-rs
 
-This repository holds the Rust library crate `persian-calendar`. The crate converts dates between the Persian calendar and the proleptic Gregorian calendar for the Persian years -61 to 3177, and tells whether a Persian year is a leap year. `README.md` tells what the crate does, with an example.
+This repository holds the Rust library crate `persian-calendar-rs`. The crate converts dates between the Persian calendar and the proleptic Gregorian calendar for the Persian years -61 to 3177, and tells whether a Persian year is a leap year. `README.md` tells what the crate does, with an example.
 
 ## Layout
 
@@ -17,7 +17,8 @@ The crate is at the root of the repository. There is no workspace.
 - `rust-toolchain.toml`: the Rust toolchain, its components, and the WebAssembly targets of `make wasm`.
 - `.githooks/pre-commit`: the pre-commit hook, which runs `make ci`.
 - `.github/workflows/ci.yml`: the workflow that runs `make ci` on each pull request.
-- `docs/development.md`: the tools to install, the checks, and the steps of a change.
+- `.github/workflows/release.yml`: the workflow that publishes a version on crates.io, pushes its tag, and creates its GitHub release. The owner starts it by hand.
+- `docs/development.md`: the tools to install, the checks, the steps of a change, and the steps of a release.
 
 ## Commands
 
@@ -44,7 +45,7 @@ Coverage needs `cargo-llvm-cov` 0.9.1, and the mutation testing needs `cargo-mut
 - `ErrorKind` stays `#[non_exhaustive]`, and `Error` stays without `Copy`, so a later version can add a kind, or add to an error, without a break for callers. `Error` implements `Clone`, `PartialEq`, `Eq`, and `Hash`, and `tests/traits.rs` checks it, so what a later version adds to an error must implement them too. The fields of a date stay in the order `year`, `month`, `day`: the derived `PartialOrd` and `Ord` compare them in that order.
 - The results of the conversions change only when an issue asks for it. The approval snapshot and the fixtures catch a change.
 - Each action that a workflow uses from outside this repository is pinned to a full commit SHA, with its version in a comment.
-- `publish = false` in `Cargo.toml` makes `cargo publish` refuse the crate. Change it only in the issue of the release.
+- Only `.github/workflows/release.yml` publishes the crate, and only the owner starts it. Do not run `cargo publish` without `--dry-run`.
 - The version of the crate is in `Cargo.toml`. Change it only when the owner asks.
 - `rust-version` in `Cargo.toml` and the sentence `The crate needs Rust <version> or newer.` in `README.md` have the major and minor version of the channel in `rust-toolchain.toml`, such as `1.99` for `1.99.1`. A change of the toolchain changes all three. `make rust-version` checks it.
 - Docs, doc comments, and messages use plain English: short sentences, simple tenses, and one word for one thing. An error message names the input.
