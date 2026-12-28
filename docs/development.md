@@ -60,7 +60,7 @@ Only the workflow `.github/workflows/release.yml` publishes the crate on crates.
 2. On GitHub, open Actions, then Release, then "Run workflow". Keep the branch `main`, type the version, and start the run. The command `gh workflow run release.yml --ref main -f version=<version>` does the same.
 3. Wait until the run passes.
 
-The job "Check" fails when the run is not on `main`, when the typed version is not the version in `Cargo.toml`, when `make ci` fails, or when the dry run of `cargo publish` fails. Then the workflow publishes nothing. The job "Publish, tag, and release" publishes the version, pushes the tag `v<version>` on the published commit, and creates the GitHub release of the tag. It reads the token of crates.io from the secret `CARGO_REGISTRY_TOKEN` of the GitHub environment `release`, which only `main` can use.
+The job "Check" fails when the run is not on `main`, when the typed version is not the version in `Cargo.toml`, when `make ci` fails, or when the dry run of `cargo publish` fails. Then the workflow publishes nothing. The job "Publish, tag, and release" publishes the version, pushes the tag `v<version>` on the published commit, and creates the GitHub release of the tag. When the tag `v<version>` is already on another commit, the job fails before it publishes. It reads the token of crates.io from the secret `CARGO_REGISTRY_TOKEN` of the GitHub environment `release`, which only `main` can use.
 
 When a run fails, correct the cause, and start the workflow again with the same version. When crates.io already has the version, the workflow publishes nothing, and makes only the tag or the GitHub release that is missing. When `Cargo.toml` on `main` already has a newer version, use "Re-run failed jobs" on the failed run instead.
 

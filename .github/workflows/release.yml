@@ -103,6 +103,15 @@ jobs:
               exit 1
               ;;
           esac
+      # A published version is permanent, so a tag on another commit stops the run before the publish.
+      - name: Check that the tag is missing, or on the commit to publish
+        if: steps.published.outputs.commit == ''
+        run: |
+          tagged=$(git rev-parse --verify --quiet "refs/tags/v$VERSION^{commit}" || true)
+          if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::error::The tag v$VERSION is on the commit $tagged, but this run publishes the commit $GITHUB_SHA. The version is not published."
+            exit 1
+          fi
       - name: Publish the version
         if: steps.published.outputs.commit == ''
         env:
