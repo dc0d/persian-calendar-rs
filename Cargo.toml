@@ -1,7 +1,7 @@
 [package]
-name = "persian-calendar"
+name = "persian-calendar-rs"
 description = "Conversion of dates between the Persian and the Gregorian calendars."
-version = "0.2.0"
+version = "0.9.0"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
@@ -10,8 +10,6 @@ readme = "README.md"
 # crates.io allows at most 5 keywords and 5 categories. Each category is a slug of https://crates.io/category_slugs.
 keywords = ["calendar", "date", "persian", "jalali", "shamsi"]
 categories = ["date-and-time", "no-std", "no-std::no-alloc"]
-# cargo publish refuses the crate while this is false.
-publish = false
 # The files of the package. Cargo adds Cargo.toml and Cargo.lock.
 include = ["/src/", "/tests/", "/README.md", "/LICENSE"]
 

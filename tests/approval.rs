@@ -9,7 +9,7 @@
 
 #![forbid(unsafe_code)]
 
-use persian_calendar::{Error, PersianDate, is_leap_year};
+use persian_calendar_rs::{Error, PersianDate, is_leap_year};
 
 #[test]
 fn years() -> Result<(), Error> {

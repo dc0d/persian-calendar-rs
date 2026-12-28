@@ -20,7 +20,7 @@
 
 #![forbid(unsafe_code)]
 
-use persian_calendar::{GregorianDate, PersianDate, is_leap_year};
+use persian_calendar_rs::{GregorianDate, PersianDate, is_leap_year};
 use proptest::prelude::*;
 
 /// The days of the range, in each calendar.

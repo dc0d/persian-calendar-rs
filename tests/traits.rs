@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::fmt::{Debug, Display};
 use std::hash::{BuildHasher, Hash, RandomState};
 
-use persian_calendar::{Error, ErrorKind, GregorianDate, PersianDate};
+use persian_calendar_rs::{Error, ErrorKind, GregorianDate, PersianDate};
 
 fn persian(year: i32, month: u8, day: u8) -> PersianDate {
     PersianDate::new(year, month, day).unwrap()

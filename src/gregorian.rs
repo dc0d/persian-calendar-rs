@@ -24,7 +24,7 @@ pub(crate) const LAST: (i32, u8, u8) = (3799, 3, 19);
 /// the range. A date cannot be written with its fields:
 ///
 /// ```compile_fail
-/// let date = persian_calendar::GregorianDate { year: 2023, month: 2, day: 29 };
+/// let date = persian_calendar_rs::GregorianDate { year: 2023, month: 2, day: 29 };
 /// ```
 ///
 /// Dates compare in the order of time: an earlier date is less than a
@@ -34,7 +34,7 @@ pub(crate) const LAST: (i32, u8, u8) = (3799, 3, 19);
 /// of a format string apply to the whole text:
 ///
 /// ```
-/// use persian_calendar::GregorianDate;
+/// use persian_calendar_rs::GregorianDate;
 ///
 /// let date = GregorianDate::new(2020, 5, 29)?;
 /// assert_eq!(date.to_string(), "2020-05-29");
@@ -42,7 +42,7 @@ pub(crate) const LAST: (i32, u8, u8) = (3799, 3, 19);
 /// assert_eq!(GregorianDate::FIRST.to_string(), "0560-03-20");
 /// assert!(GregorianDate::FIRST < date && date < GregorianDate::LAST);
 /// assert!(GregorianDate::FIRST.to_string() < date.to_string());
-/// # Ok::<(), persian_calendar::Error>(())
+/// # Ok::<(), persian_calendar_rs::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct GregorianDate {
