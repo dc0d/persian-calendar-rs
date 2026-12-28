@@ -46,7 +46,7 @@ Coverage needs `cargo-llvm-cov` 0.9.1, and the mutation testing needs `cargo-mut
 - Each action that a workflow uses from outside this repository is pinned to a full commit SHA, with its version in a comment.
 - `publish = false` in `Cargo.toml` makes `cargo publish` refuse the crate. Change it only in the issue of the release.
 - The version of the crate is in `Cargo.toml`. Change it only when the owner asks.
-- `rust-version` in `Cargo.toml` has the major and minor version of the channel in `rust-toolchain.toml`, such as `1.99` for `1.99.1`. A change of the toolchain changes both. `make rust-version` checks it.
+- `rust-version` in `Cargo.toml` and the sentence `The crate needs Rust <version> or newer.` in `README.md` have the major and minor version of the channel in `rust-toolchain.toml`, such as `1.99` for `1.99.1`. A change of the toolchain changes all three. `make rust-version` checks it.
 - Docs, doc comments, and messages use plain English: short sentences, simple tenses, and one word for one thing. An error message names the input.
 - The title of a commit or of a pull request is one sentence in the imperative that tells what the change does.
 

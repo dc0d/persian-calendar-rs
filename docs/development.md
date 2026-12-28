@@ -20,7 +20,7 @@ Then enable the pre-commit hook, once per clone: `make hooks`. The hook runs `ma
 
 | Target | Command | Fails when |
 | --- | --- | --- |
-| `make rust-version` | `sed` reads `rust-version` in `Cargo.toml` and `channel` in `rust-toolchain.toml` | The two have a different major or minor version, such as `1.98` and `1.99.1`, or a file has no such line. Only the major and the minor version count: `1.99` and `1.99.1` pass. When you change the toolchain, change `rust-version` too. |
+| `make rust-version` | `sed` reads `rust-version` in `Cargo.toml`, the sentence `The crate needs Rust <version> or newer.` in `README.md`, and `channel` in `rust-toolchain.toml` | One of the three has a different major or minor version, such as `1.98` and `1.99.1`, or a file has no such line. Only the major and the minor version count: `1.99` and `1.99.1` pass. `README.md` must have only these two numbers, such as `1.99`. When you change the toolchain, change `rust-version` and `README.md` too. |
 | `make format-check` | `cargo fmt --all --check` | The code is not formatted. `make format` formats it. |
 | `make lint` | `cargo clippy --all-targets -- -D warnings` | Clippy gives a warning, also from its `pedantic` group. |
 | `make wasm` | `cargo build --lib`, with a `--target` for each of `wasm32-unknown-unknown`, `wasm32-wasip2`, and `wasm32v1-none`, after a `grep` for `extern crate` in `src/` and a comparison of `WASM_TARGETS` in the `Makefile` with `targets` in `rust-toolchain.toml` | The library does not build for one of the targets, for example because it uses `std`: `wasm32v1-none` has no `std`. Or a file of `src/` has `extern crate`, for example to use `alloc`. Or the two lists of targets do not have the same targets in the same order. |
