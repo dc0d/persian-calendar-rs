@@ -3,7 +3,7 @@
 
 #![forbid(unsafe_code)]
 
-use persian_calendar::{Error, ErrorKind, GregorianDate, PersianDate, is_leap_year};
+use persian_calendar_rs::{Error, ErrorKind, GregorianDate, PersianDate, is_leap_year};
 
 fn persian(year: i32, month: u8, day: u8) -> PersianDate {
     PersianDate::new(year, month, day).unwrap()

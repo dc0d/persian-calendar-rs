@@ -49,42 +49,42 @@
 //! The Persian date 1399-03-09 is the Gregorian date 2020-05-29:
 //!
 //! ```
-//! use persian_calendar::{GregorianDate, PersianDate};
+//! use persian_calendar_rs::{GregorianDate, PersianDate};
 //!
 //! let gregorian = PersianDate::new(1399, 3, 9)?.to_gregorian();
 //! assert_eq!(gregorian, GregorianDate::new(2020, 5, 29)?);
-//! # Ok::<(), persian_calendar::Error>(())
+//! # Ok::<(), persian_calendar_rs::Error>(())
 //! ```
 //!
 //! The Gregorian date 2020-05-29 is the Persian date 1399-03-09:
 //!
 //! ```
-//! use persian_calendar::{GregorianDate, PersianDate};
+//! use persian_calendar_rs::{GregorianDate, PersianDate};
 //!
 //! let persian = GregorianDate::new(2020, 5, 29)?.to_persian();
 //! assert_eq!(persian, PersianDate::new(1399, 3, 9)?);
-//! # Ok::<(), persian_calendar::Error>(())
+//! # Ok::<(), persian_calendar_rs::Error>(())
 //! ```
 //!
 //! A date converts with `From`, prints with `Display`, and compares in the
 //! order of time:
 //!
 //! ```
-//! use persian_calendar::{GregorianDate, PersianDate};
+//! use persian_calendar_rs::{GregorianDate, PersianDate};
 //!
 //! let persian = PersianDate::new(1399, 3, 9)?;
 //! let gregorian = GregorianDate::from(persian);
 //! assert_eq!(gregorian.to_string(), "2020-05-29");
 //! assert_eq!(PersianDate::from(gregorian), persian);
 //! assert!(PersianDate::FIRST < persian);
-//! # Ok::<(), persian_calendar::Error>(())
+//! # Ok::<(), persian_calendar_rs::Error>(())
 //! ```
 //!
 //! The Persian year 1399 is a leap year:
 //!
 //! ```
-//! assert!(persian_calendar::is_leap_year(1399)?);
-//! # Ok::<(), persian_calendar::Error>(())
+//! assert!(persian_calendar_rs::is_leap_year(1399)?);
+//! # Ok::<(), persian_calendar_rs::Error>(())
 //! ```
 //!
 //! # Sources

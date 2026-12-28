@@ -16,9 +16,10 @@ CI_CHECKS = rust-version format-check lint wasm doc doctest coverage
 # `targets` does not have them in the same order. wasm32v1-none has no std, so its build fails when the library uses
 # std.
 WASM_TARGETS = wasm32-unknown-unknown wasm32-wasip2 wasm32v1-none
-# rust-version in Cargo.toml and the channel in rust-toolchain.toml, each with only its major and minor version, such
-# as 1.99 for 1.99.1. Each one is empty when its file has no line of this form.
+# rust-version in Cargo.toml, the Rust version in README.md, and the channel in rust-toolchain.toml, each with only its
+# major and minor version, such as 1.99 for 1.99.1. Each one is empty when its file has no line of this form.
 RUST_VERSION = $(shell sed -nE 's/^rust-version = "([0-9]+\.[0-9]+)(\.[0-9]+)?"$$/\1/p' Cargo.toml)
+README_RUST_VERSION = $(shell sed -nE 's/^The crate needs Rust ([0-9]+\.[0-9]+) or newer\..*$$/\1/p' README.md)
 TOOLCHAIN_VERSION = $(shell sed -nE 's/^channel = "([0-9]+\.[0-9]+)(\.[0-9]+)?"$$/\1/p' rust-toolchain.toml)
 # The directory of the output of each check of `make ci`. It is not in target: cargo keeps target out of the
 # backups of macOS only when cargo makes that directory itself.
@@ -62,14 +63,17 @@ snapshots: ## Accept the current table of the approval test as its snapshot; rev
 mutants: ## Run the mutation testing, and fail on a missed mutant (make ci does not run this; needs cargo-mutants 27.1.0)
 	$(CARGO) mutants --gitignore=true
 
-rust-version: ## Check that rust-version in Cargo.toml has the major and minor version of rust-toolchain.toml
-	@if [ -n "$(TOOLCHAIN_VERSION)" ] && [ "$(RUST_VERSION)" = "$(TOOLCHAIN_VERSION)" ]; then \
-		echo "rust-version $(RUST_VERSION) has the major and minor version of the channel in rust-toolchain.toml"; \
+rust-version: ## Check that Cargo.toml and README.md have the major and minor version of rust-toolchain.toml
+	@if [ -n "$(TOOLCHAIN_VERSION)" ] && [ "$(RUST_VERSION)" = "$(TOOLCHAIN_VERSION)" ] \
+		&& [ "$(README_RUST_VERSION)" = "$(TOOLCHAIN_VERSION)" ]; then \
+		echo "Cargo.toml and README.md have $(TOOLCHAIN_VERSION), the major and minor version of the channel in rust-toolchain.toml"; \
 	else \
-		echo "rust-version in Cargo.toml must have the major and minor version of the channel in rust-toolchain.toml:"; \
+		echo "rust-version in Cargo.toml and the Rust version in README.md must have the major and minor version of the channel in rust-toolchain.toml:"; \
 		echo "  Cargo.toml:          $$(grep '^rust-version' Cargo.toml)"; \
+		echo "  README.md:           $$(grep -o '^The crate needs Rust [^ ]*' README.md)"; \
 		echo "  rust-toolchain.toml: $$(grep '^channel' rust-toolchain.toml)"; \
 		echo 'This check reads only the lines rust-version = "X.Y[.Z]" and channel = "X.Y[.Z]", with single spaces and nothing after the closing quote.'; \
+		echo 'In README.md, it reads only a line that starts with: The crate needs Rust X.Y or newer.'; \
 		exit 1; \
 	fi
 

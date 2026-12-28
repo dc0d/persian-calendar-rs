@@ -1,6 +1,14 @@
-# persian-calendar
+# persian-calendar-rs
 
-`persian-calendar` is a Rust library. It converts dates between the Persian calendar and the Gregorian calendar, and tells whether a Persian year is a leap year. It has no runtime dependencies and no unsafe code, and no input makes it panic. It is `no_std`: it uses only `core`, so it needs neither the standard library nor an allocator. It builds for the WebAssembly targets `wasm32-unknown-unknown`, `wasm32-wasip2`, and `wasm32v1-none`.
+`persian-calendar-rs` is a Rust library. It converts dates between the Persian calendar and the Gregorian calendar, and tells whether a Persian year is a leap year. It has no runtime dependencies and no unsafe code, and no input makes it panic. It is `no_std`: it uses only `core`, so it needs neither the standard library nor an allocator. It builds for the WebAssembly targets `wasm32-unknown-unknown`, `wasm32-wasip2`, and `wasm32v1-none`.
+
+## Add the crate to a project
+
+```sh
+cargo add persian-calendar-rs
+```
+
+The crate needs Rust 1.99 or newer. Code imports it as `persian_calendar_rs`, as in the example below.
 
 ## Range
 
@@ -17,7 +25,7 @@ The fields of a date are private, and each public way to get a date gives a date
 ## Example
 
 ```rust
-use persian_calendar::{Error, ErrorKind, GregorianDate, PersianDate, is_leap_year};
+use persian_calendar_rs::{Error, ErrorKind, GregorianDate, PersianDate, is_leap_year};
 
 fn main() -> Result<(), Error> {
     // The Persian date 1399-03-09 is the Gregorian date 2020-05-29.

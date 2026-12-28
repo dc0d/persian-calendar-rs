@@ -7,7 +7,7 @@
 
 use std::fs;
 
-use persian_calendar::{GregorianDate, PersianDate, is_leap_year};
+use persian_calendar_rs::{GregorianDate, PersianDate, is_leap_year};
 use serde_json::Value;
 
 const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/test_cases");

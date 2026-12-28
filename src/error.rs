@@ -11,7 +11,7 @@ use crate::{YearMonthDay, gregorian, persian};
 /// crate needs a wildcard arm:
 ///
 /// ```
-/// use persian_calendar::ErrorKind;
+/// use persian_calendar_rs::ErrorKind;
 ///
 /// fn advice(kind: ErrorKind) -> &'static str {
 ///     match kind {
@@ -26,7 +26,7 @@ use crate::{YearMonthDay, gregorian, persian};
 /// Without the wildcard arm, the `match` does not compile:
 ///
 /// ```compile_fail
-/// use persian_calendar::ErrorKind;
+/// use persian_calendar_rs::ErrorKind;
 ///
 /// fn advice(kind: ErrorKind) -> &'static str {
 ///     match kind {
@@ -54,7 +54,7 @@ pub enum ErrorKind {
 /// An error is not `Copy`. To use an error again after a move, clone it:
 ///
 /// ```
-/// let error = persian_calendar::PersianDate::new(1400, 12, 30).unwrap_err();
+/// let error = persian_calendar_rs::PersianDate::new(1400, 12, 30).unwrap_err();
 /// let other = error.clone();
 /// assert_eq!(error, other);
 /// ```
@@ -62,7 +62,7 @@ pub enum ErrorKind {
 /// A use after a move does not compile:
 ///
 /// ```compile_fail
-/// let error = persian_calendar::PersianDate::new(1400, 12, 30).unwrap_err();
+/// let error = persian_calendar_rs::PersianDate::new(1400, 12, 30).unwrap_err();
 /// let other = error;
 /// assert_eq!(error, other);
 /// ```

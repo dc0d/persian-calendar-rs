@@ -26,7 +26,7 @@ pub(crate) const LAST: (i32, u8, u8) = (LAST_YEAR, 12, 29);
 /// the range. A date cannot be written with its fields:
 ///
 /// ```compile_fail
-/// let date = persian_calendar::PersianDate { year: 1400, month: 12, day: 30 };
+/// let date = persian_calendar_rs::PersianDate { year: 1400, month: 12, day: 30 };
 /// ```
 ///
 /// Dates compare in the order of time: an earlier date is less than a
@@ -38,7 +38,7 @@ pub(crate) const LAST: (i32, u8, u8) = (LAST_YEAR, 12, 29);
 /// and an alignment of a format string apply to the whole text:
 ///
 /// ```
-/// use persian_calendar::PersianDate;
+/// use persian_calendar_rs::PersianDate;
 ///
 /// let date = PersianDate::new(1403, 1, 1)?;
 /// assert_eq!(date.to_string(), "1403-01-01");
@@ -49,7 +49,7 @@ pub(crate) const LAST: (i32, u8, u8) = (LAST_YEAR, 12, 29);
 /// let later = PersianDate::new(-10, 1, 1)?;
 /// assert!(PersianDate::FIRST < later);
 /// assert!(PersianDate::FIRST.to_string() > later.to_string());
-/// # Ok::<(), persian_calendar::Error>(())
+/// # Ok::<(), persian_calendar_rs::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct PersianDate {

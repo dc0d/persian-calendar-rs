@@ -1,0 +1,146 @@
+name: Release
+
+# Publishes the version of Cargo.toml on crates.io, then makes its tag and its GitHub release. When crates.io already
+# has the version, it publishes nothing, and makes only the tag or the GitHub release that is missing.
+# docs/development.md tells how to make a release.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version to publish. It must be the version in Cargo.toml, for example 0.9.0.
+        required: true
+        type: string
+
+run-name: Release ${{ inputs.version }}
+
+permissions:
+  contents: read
+
+# One run at a time. A new run waits for the run before it, and does not stop it in the middle of a publish.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# With this shell, a step also fails when a command inside a pipe fails.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # The checks have a job of their own, which cannot read the token of crates.io: `make ci` runs the code of the
+  # dev-dependencies.
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check that the workflow runs on main
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::This workflow publishes only from refs/heads/main, not from $GITHUB_REF."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the Rust toolchain of rust-toolchain.toml, with its components and targets
+        run: rustup toolchain install && cargo --version
+      - name: Check that the version is the version in Cargo.toml
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          cargo_version=$(cargo metadata --no-deps --format-version 1 | jq -er '.packages[0].version')
+          if [ "$VERSION" != "$cargo_version" ]; then
+            echo "::error::The version to publish is $VERSION, but the version in Cargo.toml is $cargo_version."
+            exit 1
+          fi
+      # The same version as in ci.yml.
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+        with:
+          tool: cargo-llvm-cov@0.9.1
+      - name: Run make ci
+        run: make ci
+      - name: Run the dry run of cargo publish
+        run: cargo publish --dry-run --locked
+
+  release:
+    name: Publish, tag, and release
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Only main can use this environment. It holds the secret CARGO_REGISTRY_TOKEN.
+    environment: release
+    # To push the tag, and to create the GitHub release.
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      # The whole history, with the tags: the commit of a version that crates.io already has can be an older one.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install the Rust toolchain of rust-toolchain.toml, with its components and targets
+        run: rustup toolchain install && cargo --version
+      # cargo writes the commit of a package to its file .cargo_vcs_info.json. The output `commit` stays empty when
+      # crates.io does not have the version. crates.io refuses a request with the default user agent of curl.
+      - name: Ask crates.io for the version, and for its commit
+        id: published
+        run: |
+          status=$(curl --silent --show-error --retry 3 --user-agent release-workflow --output /dev/null \
+            --write-out '%{http_code}' "https://crates.io/api/v1/crates/persian-calendar-rs/$VERSION")
+          case $status in
+            404)
+              echo "crates.io does not have the version $VERSION."
+              ;;
+            200)
+              commit=$(curl --silent --show-error --fail --retry 3 \
+                "https://static.crates.io/crates/persian-calendar-rs/persian-calendar-rs-$VERSION.crate" \
+                | tar -xzOf - "persian-calendar-rs-$VERSION/.cargo_vcs_info.json" | jq -er .git.sha1)
+              echo "crates.io already has the version $VERSION, from the commit $commit."
+              echo "commit=$commit" >>"$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "::error::crates.io answered with the HTTP status $status, so nobody knows if it has the version $VERSION."
+              exit 1
+              ;;
+          esac
+      # A published version is permanent, so a tag on another commit stops the run before the publish.
+      - name: Check that the tag is missing, or on the commit to publish
+        if: steps.published.outputs.commit == ''
+        run: |
+          tagged=$(git rev-parse --verify --quiet "refs/tags/v$VERSION^{commit}" || true)
+          if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::error::The tag v$VERSION is on the commit $tagged, but this run publishes the commit $GITHUB_SHA. The version is not published."
+            exit 1
+          fi
+      - name: Publish the version
+        if: steps.published.outputs.commit == ''
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: cargo publish --locked
+      # GitHub refuses the tag of a workflow when main has changed a file of .github/workflows/ since the commit.
+      - name: Push the tag, if it is missing
+        env:
+          COMMIT: ${{ steps.published.outputs.commit || github.sha }}
+        run: |
+          tagged=$(git rev-parse --verify --quiet "refs/tags/v$VERSION^{commit}" || true)
+          if [ -z "$tagged" ]; then
+            if ! git push origin "$COMMIT:refs/tags/v$VERSION"; then
+              echo "::error::The version $VERSION is on crates.io, but the push of its tag failed. In a clone of this repository, run: git fetch origin && git push origin $COMMIT:refs/tags/v$VERSION. Then start this workflow again."
+              exit 1
+            fi
+          elif [ "$tagged" = "$COMMIT" ]; then
+            echo "The tag v$VERSION is already on the commit $COMMIT."
+          else
+            echo "::error::The tag v$VERSION is on the commit $tagged, but the version was published from $COMMIT."
+            exit 1
+          fi
+      - name: Create the GitHub release, if it is missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION" --json url --jq .url; then
+            echo "The GitHub release v$VERSION already exists."
+          else
+            gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes \
+              "The version $VERSION on crates.io: <https://crates.io/crates/persian-calendar-rs/$VERSION>. Its docs: <https://docs.rs/persian-calendar-rs/$VERSION>."
+          fi
