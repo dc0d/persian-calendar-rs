@@ -45,7 +45,7 @@ Coverage needs `cargo-llvm-cov` 0.9.1, and the mutation testing needs `cargo-mut
 - `ErrorKind` stays `#[non_exhaustive]`, and `Error` stays without `Copy`, so a later version can add a kind, or add to an error, without a break for callers. `Error` implements `Clone`, `PartialEq`, `Eq`, and `Hash`, and `tests/traits.rs` checks it, so what a later version adds to an error must implement them too. The fields of a date stay in the order `year`, `month`, `day`: the derived `PartialOrd` and `Ord` compare them in that order.
 - The results of the conversions change only when an issue asks for it. The approval snapshot and the fixtures catch a change.
 - Each action that a workflow uses from outside this repository is pinned to a full commit SHA, with its version in a comment.
-- Only `.github/workflows/release.yml` publishes the crate, and only the owner starts it. Do not run `cargo publish` without `--dry-run`.
+- Only `.github/workflows/release.yml` publishes the crate, and only the owner starts it. Do not run `cargo publish` without `--dry-run`. The trusted publisher of the crate on crates.io names this file and the GitHub environment `release`, so do not rename them.
 - The version of the crate is in `Cargo.toml`. Change it only when the owner asks.
 - `rust-version` in `Cargo.toml` and the sentence `The crate needs Rust <version> or newer.` in `README.md` have the major and minor version of the channel in `rust-toolchain.toml`, such as `1.99` for `1.99.1`. A change of the toolchain changes all three. `make rust-version` checks it.
 - Docs, doc comments, and messages use plain English: short sentences, simple tenses, and one word for one thing. An error message names the input.
