@@ -27,7 +27,7 @@ defaults:
     shell: bash
 
 jobs:
-  # The checks have a job of their own, which cannot read the token of crates.io: `make ci` runs the code of the
+  # The checks have a job of their own, which cannot log in to crates.io: `make ci` runs the code of the
   # dev-dependencies.
   check:
     name: Check
@@ -66,11 +66,14 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Only main can use this environment. It holds the secret CARGO_REGISTRY_TOKEN.
+    # Only main can use this environment. The trusted publisher of the crate on crates.io names this file and this
+    # environment, so do not rename them.
     environment: release
-    # To push the tag, and to create the GitHub release.
     permissions:
+      # To push the tag, and to create the GitHub release.
       contents: write
+      # To log in to crates.io.
+      id-token: write
     env:
       VERSION: ${{ inputs.version }}
     steps:
@@ -112,10 +115,16 @@ jobs:
             echo "::error::The tag v$VERSION is on the commit $tagged, but this run publishes the commit $GITHUB_SHA. The version is not published."
             exit 1
           fi
+      # Trusted publishing: crates.io checks the identity of this run, and gives it a token that is valid for 30
+      # minutes. The action revokes the token at the end of the job. This step has no `if`, so a run also tests the
+      # login when crates.io already has the version.
+      - name: Log in to crates.io
+        id: login
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
       - name: Publish the version
         if: steps.published.outputs.commit == ''
         env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.login.outputs.token }}
         run: cargo publish --locked
       # GitHub refuses the tag of a workflow when main has changed a file of .github/workflows/ since the commit.
       - name: Push the tag, if it is missing
